@@ -95,14 +95,9 @@
     draw();
   }));
   new ResizeObserver(draw).observe(trace);
-  Promise.all(["bias", "wear"].map(async scenario => {
-    const response = await fetch("/api/run", {
-      method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({scenario, allow_level: true, policy: "adaptive"}),
-    });
-    if (!response.ok) throw new Error("Paired simulation unavailable.");
-    return response.json();
-  })).then(([bias, wear]) => {
+  Promise.all(["bias", "wear"].map(scenario =>
+    window.loadReplay({scenario, allow_level: true, policy: "adaptive"})
+  )).then(([bias, wear]) => {
     pair = {bias, wear};
     document.getElementById("shared-pressure").textContent = bias.frames[0].pressure.toFixed(2);
     draw();

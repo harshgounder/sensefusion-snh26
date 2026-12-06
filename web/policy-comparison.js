@@ -8,15 +8,9 @@
 
   function compare(scenario, allowLevel) {
     if (!cache.has(scenario)) {
-      const pending = Promise.all(cards.map(async ({dataset}) => {
-        const response = await fetch("/api/run", {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({scenario, allow_level: allowLevel, policy: dataset.studyPolicy}),
-        });
-        if (!response.ok) throw new Error("Policy replay unavailable.");
-        return response.json();
-      })).catch(error => {
+      const pending = Promise.all(cards.map(({dataset}) =>
+        window.loadReplay({scenario, allow_level: allowLevel, policy: dataset.studyPolicy})
+      )).catch(error => {
         cache.delete(scenario);
         throw error;
       });

@@ -53,9 +53,9 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  body { cursor: url("/assets/cursor-probe.png") 4 3, auto; }
+  body { cursor: url("./assets/cursor-probe.png") 4 3, auto; }
   a, button, select, summary, .toggle, label:has(input[type="checkbox"]) {
-    cursor: url("/assets/cursor-action.png") 4 3, pointer;
+    cursor: url("./assets/cursor-action.png") 4 3, pointer;
   }
   button:disabled { cursor: not-allowed; }
   input[type="range"] { cursor: ew-resize; }

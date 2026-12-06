@@ -5,18 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A flowmeter goes offline. Compare three ways to recover its reading in a simulated hydraulic plant.">
   <meta name="theme-color" content="#151815">
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/png" href="./assets/field-icon.png">
   <title>SenseFusion — The missing flow</title>
-  <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/studio.css">
-  <link rel="stylesheet" href="/field-study.css">
-  <script src="/arrival.js"></script>
-  <script src="/rig-cutaway.js" defer></script>
-  <script src="/rig-3d.js" type="module"></script>
-  <script src="/app.js" defer></script>
-  <script src="/exhibits.js" defer></script>
-  <script src="/story-motion.js" defer></script>
-  <script src="/policy-comparison.js" defer></script>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./field-study.css">
+  <script src="./arrival.js"></script>
+  <script src="./replay-source.js" defer></script>
+  <script src="./rig-cutaway.js" defer></script>
+  <script src="./rig-3d.js" type="module"></script>
+  <script src="./app.js" defer></script>
+  <script src="./exhibits.js" defer></script>
+  <script src="./story-motion.js" defer></script>
+  <script src="./policy-comparison.js" defer></script>
 </head>
 <body data-ready="false" data-stage="idle" data-status="idle">
   <div class="arrival" aria-hidden="true">
@@ -42,7 +43,7 @@
         <a class="intro-action" href="#incident">Read the incident <span aria-hidden="true">↓</span></a>
       </div>
       <figure class="opening-scene">
-        <img src="/assets/rig-render.webp" alt="Rendered PyPlant rig with two reservoirs, a centrifugal pump and a controlled inlet valve" width="1200" height="630">
+        <img src="./assets/rig-render.webp" alt="Rendered PyPlant rig with two reservoirs, a centrifugal pump and a controlled inlet valve" width="1200" height="630">
         <figcaption>Simulated plant <span>Two tanks · FT101 offline</span></figcaption>
       </figure>
     </section>
@@ -65,7 +66,7 @@
       </section>
       <section id="rig-story" class="scene exhibit scene-rig" aria-labelledby="rig-story-title">
         <figure class="pump-photo" data-reveal>
-          <img src="/assets/pump.webp" alt="Illustration of a centrifugal pump with steel inlet and discharge pipes" width="960" height="960" loading="lazy">
+          <img src="./assets/pump.webp" alt="Illustration of a centrifugal pump with steel inlet and discharge pipes" width="960" height="960" loading="lazy">
           <figcaption>Illustration of the pump · see its modeled connections in the experiment</figcaption>
         </figure>
         <div class="exhibit-copy" data-reveal>

@@ -390,16 +390,9 @@ async function runExperiment(autoplay) {
   byId("run-error").hidden = true;
   if (!replay) byId("chart-state").textContent = "Loading replay…";
   try {
-    const response = await fetch("/api/run", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({scenario: scenario.value, policy: policy.value, allow_level: level.checked})
-    });
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new Error(error.error || `The server could not start the replay (HTTP ${response.status}).`);
-    }
-    replay = inspect(await response.json());
+    replay = inspect(await window.loadReplay({
+      scenario: scenario.value, policy: policy.value, allow_level: level.checked,
+    }));
     index = 0;
     earlierStage = null;
     document.body.dataset.ready = "true";
