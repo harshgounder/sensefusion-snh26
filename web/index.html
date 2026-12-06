@@ -7,19 +7,21 @@
   <meta name="theme-color" content="#f3f1e8">
   <title>SenseFusion — The missing flow</title>
   <link rel="stylesheet" href="/style.css">
+  <script src="/rig-cutaway.js" defer></script>
   <script src="/app.js" defer></script>
   <script src="/exhibits.js" defer></script>
+  <script src="/story-motion.js" defer></script>
 </head>
 <body data-ready="false" data-stage="idle" data-status="idle">
   <a class="skip-link" href="#workbench">Skip to the experiment</a>
   <header class="site-nav">
-    <a class="identity" href="#opening"><b aria-hidden="true">∿</b> SenseFusion</a>
     <nav aria-label="Page">
       <a href="#incident">The incident</a>
       <a class="nav-lab" href="#workbench">Experiment <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
   <main>
+    <canvas id="story-route" aria-hidden="true"></canvas>
     <section id="opening" class="opening scene" aria-labelledby="main-title">
       <div class="opening-copy">
         <p class="folio">A hydraulic field study</p>
@@ -31,12 +33,12 @@
 
     <div class="story">
       <section id="incident" class="scene exhibit scene-paired" aria-labelledby="incident-title">
-        <div class="exhibit-copy">
+        <div class="exhibit-copy" data-reveal>
           <p class="folio">The incident</p>
           <h2 id="incident-title"><em id="shared-pressure">—</em> kPa.<br>Two possible faults.</h2>
           <p>A biased pressure sensor and a worn pump can report the same pressure. Their inlet flows can still differ. Select a trace to see the corresponding estimate after the simulated valve probe.</p>
         </div>
-        <figure class="trace-exhibit">
+        <figure class="trace-exhibit" data-reveal>
           <div class="trace-controls" aria-label="Compare incident traces">
             <button type="button" data-world="bias" aria-pressed="true">Pressure bias</button>
             <button type="button" data-world="wear" aria-pressed="false">Pump wear</button>
@@ -46,11 +48,11 @@
         </figure>
       </section>
       <section id="rig-story" class="scene exhibit scene-rig" aria-labelledby="rig-story-title">
-        <figure class="pump-photo">
+        <figure class="pump-photo" data-reveal>
           <img src="/assets/pump.webp" alt="Illustration of a centrifugal pump with steel inlet and discharge pipes" width="960" height="960" loading="lazy">
           <figcaption>Illustration of the pump · see its modeled connections in the experiment</figcaption>
         </figure>
-        <div class="exhibit-copy">
+        <div class="exhibit-copy" data-reveal>
           <p class="folio">Inside the rig</p>
           <h2 id="rig-story-title">Follow<br>the water.</h2>
           <p>A centrifugal pump sends water through a controlled valve into the first tank. Water then drains by gravity into the second tank and out through FT102.</p>
@@ -80,16 +82,8 @@
         </div>
         <section id="plant-view" class="lab-view" role="tabpanel" aria-labelledby="plant-tab">
           <header class="plant-heading"><h3>Two tanks, one missing meter</h3><span id="flow-chip" class="offline-chip">FT101 offline</span></header>
-          <div class="rig-diagram" aria-hidden="true">
-            <div class="rig-pump"><span>Pressure</span><b>PT101</b><i></i></div>
-            <div class="rig-segment"><span id="rig-inlet-label">FT101 · offline</span></div>
-            <div class="rig-valve"><span>Valve</span><b>ZT101</b><i></i></div>
-            <div class="rig-segment"></div>
-            <div class="rig-vessel tank-one"><span>Tank 01</span><b>LT101</b><div class="tank-shell"><i id="tank-fill"></i></div></div>
-            <div class="rig-segment transfer"><span>Gravity transfer</span></div>
-            <div class="rig-vessel tank-two"><span>Tank 02</span><b>LT102</b><div class="tank-shell"><i id="tank2-fill"></i></div></div>
-            <div class="rig-segment"><span>Outlet</span></div>
-            <div class="rig-drain"><b>FT102</b><i></i></div>
+          <div class="rig-diagram">
+            <canvas id="rig-cutaway" role="img" aria-label="Live two-tank cutaway showing the pump, control valve, inlet meter, intertank transfer and outlet. Exact values follow below."></canvas>
           </div>
           <dl class="instruments">
             <div><dt><i class="key pressure"></i><span>Pressure <small>PT101</small></span></dt><dd id="pressure-value">— kPa</dd></div>

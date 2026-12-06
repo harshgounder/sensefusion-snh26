@@ -276,9 +276,17 @@ def make_tour(tour):
     baselines = {}
 
     def open_incident():
-        tour.page.wait_for_timeout(2700)
-        tour.click(".intro-action")
-        tour.page.wait_for_function("location.hash === '#incident'")
+        tour.page.wait_for_timeout(2200)
+        tour.page.mouse.move(1120, 630)
+        for _ in range(5):
+            tour.page.mouse.wheel(0, 160)
+            tour.page.wait_for_timeout(265)
+        tour.page.wait_for_function("""
+            () => {
+                const bounds = document.querySelector('#paired-trace').getBoundingClientRect();
+                return bounds.top > 0 && bounds.bottom < innerHeight;
+            }
+        """)
 
     def compare_incident():
         for world, expected in (("bias", "8.43"), ("wear", "7.41")):

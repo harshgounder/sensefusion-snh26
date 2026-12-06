@@ -26,23 +26,6 @@
     });
   });
 
-  const story = document.querySelector(".story");
-  let pending = false;
-  function updateRoute() {
-    const bounds = story.getBoundingClientRect();
-    const reached = Math.max(0, Math.min(1, (innerHeight * .57 - bounds.top) / bounds.height));
-    story.style.setProperty("--route-progress", reached.toFixed(4));
-    pending = false;
-  }
-  const scheduleRoute = () => {
-    if (pending) return;
-    pending = true;
-    requestAnimationFrame(updateRoute);
-  };
-  window.addEventListener("scroll", scheduleRoute, {passive: true});
-  new ResizeObserver(scheduleRoute).observe(story);
-  scheduleRoute();
-
   const trace = document.getElementById("paired-trace");
   const display = trace.getContext("2d");
   const controls = [...document.querySelectorAll("[data-world]")];
