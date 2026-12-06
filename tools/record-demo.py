@@ -294,6 +294,15 @@ def make_tour(tour):
             )
             tour.page.wait_for_timeout(1800)
 
+    def compare_policies():
+        tour.click('.site-nav a[href="#why-it-matters"]')
+        tour.page.locator("#policy-title").scroll_into_view_if_needed()
+        evidence = tour.page.locator("#policy-evidence")
+        tour.page.wait_for_function("() => document.querySelector('#policy-evidence').textContent.includes('7.41')")
+        tour.aim("#policy-evidence")
+        if "5-percentage-point" not in evidence.inner_text():
+            raise RuntimeError("The matched pump-wear comparison changed.")
+
     def decision(scenario, status, level=True, show_plant=False):
         tour.settings(scenario, level=level)
         outcome = tour.run_decision(show_baseline=scenario in {"bias", "wear"}, show_plant=show_plant)
@@ -330,6 +339,14 @@ def make_tour(tour):
         "but the two simulated responses support different inlet flow estimates.",
         9,
         compare_incident,
+    )
+    tour.record(
+        "Same pump wear · 7.41 L/min with a 10-point adaptive move",
+        "On the same worn pump, passive observation withholds the estimate. The fixed and adaptive probes "
+        "both recover seven point four one liters per minute. The adaptive command is ten percentage points, "
+        "compared with fifteen for the fixed step.",
+        10,
+        compare_policies,
     )
     tour.record(
         "Live simulation · orbit the two-tank plant",

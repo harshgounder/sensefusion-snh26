@@ -6,7 +6,7 @@
   const incident = document.getElementById("incident");
   const rig = document.getElementById("rig-story");
   const opening = document.querySelector(".intro-action");
-  const workbench = document.getElementById("workbench");
+  const significance = document.getElementById("why-it-matters");
   const reveals = [...document.querySelectorAll("[data-reveal]")];
   let route = [];
   let width = 0;
@@ -57,7 +57,7 @@
     const second = rect(rig.querySelector(".exhibit-copy"));
     const section1 = rect(incident);
     const section2 = rect(rig);
-    const lab = rect(workbench);
+    const explanation = rect(significance);
     const compact = width <= 800;
     const gutter = compact ? 23 : Math.min(110, width * .088);
     const leadImage = rect(document.querySelector(".opening-scene"));
@@ -66,7 +66,7 @@
     const approach = [compact ? gutter : (first.right + plot.left) / 2, first.y + first.height * .47];
     const crossover = [compact ? gutter - 8 : width * .46, section2.y + section2.height * .095];
     const outlet = [compact ? gutter + 4 : (image.right + second.left) / 2, image.y + image.height * .70];
-    const end = [compact ? gutter : width * .44, lab.y - 20];
+    const end = [compact ? gutter : width * .44, explanation.y - 20];
     // Each bend follows a gap between exhibits. The mobile path uses the artwork's outer margin.
     route = pathThrough([
       hint,

@@ -22,6 +22,8 @@ Open [localhost:8769](http://127.0.0.1:8769). No accounts, API keys, model downl
 3. **Signals** shows the causal traces. **Decision** shows the estimate or abstention. The detailed candidate table opens on demand. Run **Ambiguous fault** without independent level, then enable it and run again.
 4. Select **Recovery** to inspect the returning FT101 signal. Three consecutive readings must agree with the independent model envelope before admission. The accepted residuals provide a small calibration correction.
 
+The **Why it matters** section runs a matched comparison of passive observation, a fixed valve move, and the adaptive probe. Each option links to a replay with the same fault and the same available signals. The pump-wear case demonstrates an estimate with a smaller commanded move. The pressure-only case demonstrates when every policy withholds.
+
 ## How it works
 
 - **Observed** — pump-discharge pressure PT101, tank level LT101 when enabled, and physical valve position ZT101. Direct inlet flow FT101 is absent until the return stage.

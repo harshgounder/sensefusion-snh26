@@ -3,23 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A hydraulic incident in four scenes. See when a missing flow reading can be recovered from the signals that remain.">
-  <meta name="theme-color" content="#f3f1e8">
+  <meta name="description" content="A flowmeter goes offline. Compare three ways to recover its reading in a simulated hydraulic plant.">
+  <meta name="theme-color" content="#151815">
   <link rel="icon" href="data:,">
   <title>SenseFusion — The missing flow</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/studio.css">
+  <link rel="stylesheet" href="/field-study.css">
+  <script src="/arrival.js"></script>
   <script src="/rig-cutaway.js" defer></script>
   <script src="/rig-3d.js" type="module"></script>
   <script src="/app.js" defer></script>
   <script src="/exhibits.js" defer></script>
   <script src="/story-motion.js" defer></script>
+  <script src="/policy-comparison.js" defer></script>
 </head>
 <body data-ready="false" data-stage="idle" data-status="idle">
+  <div class="arrival" aria-hidden="true">
+    <div class="arrival-instrument"><span></span><i></i></div>
+    <p>FT101 <span>·</span> SIGNAL LOST</p>
+  </div>
   <a class="skip-link" href="#workbench">Skip to the experiment</a>
   <header class="site-nav">
     <nav aria-label="Page">
       <a href="#incident">The incident</a>
+      <a href="#why-it-matters">Why it matters</a>
       <a class="nav-lab" href="#workbench">Experiment <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
@@ -27,9 +35,9 @@
     <canvas id="story-route" aria-hidden="true"></canvas>
     <section id="opening" class="opening scene" aria-labelledby="main-title">
       <div class="opening-copy">
-      <p class="folio">Hydraulic field study</p>
+        <p class="folio">Hydraulic field study</p>
         <h1 id="main-title">Missing<br><em>flow.</em></h1>
-        <p class="opening-description">A hydraulic rig loses its flowmeter. Test what the remaining instruments can still tell you.</p>
+        <p class="opening-description">The flowmeter goes offline. SenseFusion tests the plant to find out whether the remaining instruments can recover the reading.</p>
         <a class="opening-lab" href="#workbench">Open experiment <span aria-hidden="true">↗</span></a>
         <a class="intro-action" href="#incident">Read the incident <span aria-hidden="true">↓</span></a>
       </div>
@@ -66,6 +74,30 @@
           <p>A centrifugal pump sends water through a controlled valve into the first tank. Water then drains by gravity into the second tank and out through FT102.</p>
           <p>SenseFusion changes the valve command in simulation and checks the achieved position, pressure and available level before deciding whether to estimate inlet flow.</p>
           <a class="text-link open-experiment" href="#workbench">Try the simulated rig <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+      <section id="why-it-matters" class="scene significance" aria-labelledby="significance-title">
+        <div class="significance-intro">
+          <div><p class="folio">Why it matters</p><h2 id="significance-title">Change the test.<br><em>Change what you can know.</em></h2></div>
+          <p>Pressure can look normal while the amount of water entering a tank has changed. A plausible replacement reading can hide that difference. The useful question is whether the evidence supports a flow estimate at all.</p>
+        </div>
+        <ol class="method-steps" aria-label="How SenseFusion makes a decision">
+          <li><h3>Predict the response</h3><p>Simulate how sensor bias and pump wear would respond to candidate valve moves.</p></li>
+          <li><h3>Test the difference</h3><p>Choose a bounded move, then use the measured pressure, available level, and actual valve movement to reject incompatible explanations.</p></li>
+          <li><h3>Publish, or withhold</h3><p>Give an estimate when the remaining explanations agree closely enough. When the meter returns, check its readings before trusting it again.</p></li>
+        </ol>
+        <div class="policy-study" aria-labelledby="policy-title">
+          <div class="policy-study-head">
+            <div><p class="folio">Same simulated fault · three policies</p><h3 id="policy-title">What does the valve move buy you?</h3></div>
+            <label class="policy-case">Test case <select id="policy-case"><option value="wear">Pump wear · level available</option><option value="ambiguous">Ambiguous fault · pressure only</option></select></label>
+          </div>
+          <p id="policy-evidence" class="policy-evidence" role="status">Calculating the matched comparison…</p>
+          <div class="policy-grid" id="policy-grid" aria-busy="true">
+            <article class="policy-card" data-study-policy="none"><h4>Passive observation</h4><p>Hold the valve and watch the signals.</p><p class="policy-verdict">—</p><p class="policy-detail"></p><a href="?scenario=wear&amp;policy=none#workbench">Inspect replay <span aria-hidden="true">↗</span></a></article>
+            <article class="policy-card" data-study-policy="fixed"><h4>Fixed probe</h4><p>Apply the same valve step each time.</p><p class="policy-verdict">—</p><p class="policy-detail"></p><a href="?scenario=wear&amp;policy=fixed#workbench">Inspect replay <span aria-hidden="true">↗</span></a></article>
+            <article class="policy-card policy-adaptive" data-study-policy="adaptive"><h4>SenseFusion adaptive probe</h4><p>Choose a move using predicted responses.</p><p class="policy-verdict">—</p><p class="policy-detail"></p><a href="?scenario=wear&amp;policy=adaptive#workbench">Inspect replay <span aria-hidden="true">↗</span></a></article>
+          </div>
+          <p class="policy-scope">Each test case compares policies in the same PyPlant scenario with the same available signals. The valve moves happen in simulation.</p>
         </div>
       </section>
     </div>
