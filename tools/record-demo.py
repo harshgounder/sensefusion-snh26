@@ -303,8 +303,12 @@ def make_tour(tour):
         if "5-percentage-point" not in evidence.inner_text():
             raise RuntimeError("The matched pump-wear comparison changed.")
 
-    def decision(scenario, status, level=True, show_plant=False):
-        tour.settings(scenario, level=level)
+    def compare_pressure_only():
+        tour.select("#policy-case", "ambiguous")
+        tour.page.wait_for_function("() => document.querySelector('#policy-evidence').textContent.includes('All three policies withhold')")
+
+    def decision(scenario, status, level=True, show_plant=False, policy="adaptive"):
+        tour.settings(scenario, level=level, policy=policy)
         outcome = tour.run_decision(show_baseline=scenario in {"bias", "wear"}, show_plant=show_plant)
         check_status(outcome, status)
         if scenario in {"bias", "wear"}:
@@ -349,6 +353,13 @@ def make_tour(tour):
         compare_policies,
     )
     tour.record(
+        "Pressure only · all three policies withhold",
+        "Switch to the ambiguous pressure-only case. A valve move rules out some explanations, "
+        "but the remaining ones still disagree. All three policies withhold the estimate.",
+        8,
+        compare_pressure_only,
+    )
+    tour.record(
         "Live simulation · orbit the two-tank plant",
         "Open the experiment and rotate the rig. The simulator moves the valve and updates the pressure, the two "
         "tank levels, and the outlet flow. The inlet flow meter stays offline during the probe.",
@@ -379,10 +390,10 @@ def make_tour(tour):
     )
     tour.record(
         "Ambiguous scenario · independent level disabled",
-        "Finally, remove the independent level measurement. Pressure on its own leaves plausible "
-        "explanations that imply different flow values.",
+        "Finally, hold the probe policy fixed and remove the independent level measurement. "
+        "Pressure on its own leaves plausible explanations that imply different flow values.",
         8,
-        lambda: decision("ambiguous", "ambiguous", level=False),
+        lambda: decision("ambiguous", "ambiguous", level=False, policy="fixed"),
     )
     tour.record(
         "Unresolved evidence · no numerical flow estimate",
@@ -392,10 +403,10 @@ def make_tour(tour):
     )
     tour.record(
         "Restore level and rerun the same ambiguous fault.",
-        "Restore the independent level input and rerun the same fault. The added evidence "
+        "Restore the independent level input and repeat the same fixed valve test. The added evidence "
         "resolves which flow value is supported.",
         8,
-        lambda: decision("ambiguous", "inferred"),
+        lambda: decision("ambiguous", "inferred", policy="fixed"),
     )
 
 
@@ -431,7 +442,7 @@ def mix_audio(cues, work, origin):
 
 
 def encode(video, cues, work, output):
-    origin = cues[0].start
+    origin = max(0, cues[0].start - .85)
     duration = cues[-1].end - origin
     subtitle = work / "captions.srt"
     rows = [
@@ -473,7 +484,7 @@ def main():
     parser.add_argument("--url", default="http://127.0.0.1:8769")
     parser.add_argument(
         "--output", type=Path,
-        default=Path.home() / "sensefusion-snh26-delivery/SenseFusion-demo-editorial.mp4",
+        default=Path.home() / "sensefusion-snh26-delivery/SenseFusion-demo-field-study.mp4",
     )
     parser.add_argument("--chromium", default=shutil.which("chromium"))
     parser.add_argument("--no-narration", action="store_true")

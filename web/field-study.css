@@ -1,4 +1,9 @@
 .arrival { display: none; }
+.skip-link { color: #222821; }
+.skip-link:not(:focus) { clip-path: inset(50%); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .first-arrival .arrival {
     position: fixed;
