@@ -141,7 +141,7 @@ function renderFrame() {
   byId("flow-meter-value").dataset.available = String(admitted);
   const fill = byId("tank-fill");
   const observedLevel = typeof frame.level === "number" ? frame.level : null;
-  fill.style.height = observedLevel === null ? "0%" : `${Math.min(95, Math.max(4, observedLevel / 10))}%`;
+  fill.style.height = observedLevel === null ? "0%" : `${Math.min(95, Math.max(4, observedLevel / 600 * 100))}%`;
   fill.parentElement.dataset.available = String(observedLevel !== null);
   setText("time-readout", `${tidy(frame.t, 1).padStart(4, "0")} s`);
   playhead.value = index;

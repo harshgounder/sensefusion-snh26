@@ -19,7 +19,7 @@ Open [localhost:8769](http://127.0.0.1:8769). No accounts, API keys, model downl
 
 1. Compare **Instrument offset** with **Worn pump**. They begin with the same PT101 pressure. Read the simulated response and the pre-probe flow estimate.
 2. Run **Gain + offset** with independent level evidence disabled. Notice which flows remain compatible and why the engine withholds an estimate. Enable level and run again.
-3. Follow the returning FT101 sensor through quarantine and probation. Three consecutive readings must agree with the independent model envelope before the source is admitted.
+3. Follow the returning FT101 sensor through quarantine and probation. Three consecutive readings must agree with the independent model envelope before the source is admitted. The accepted residuals provide a small calibration correction.
 
 ## How it works
 

@@ -27,7 +27,7 @@
       <div class="experiment-label"><span>TEST ENVIRONMENT</span><strong>Simulated hydraulic rig</strong></div>
     </section>
     <form id="run-form" class="controls" aria-label="Experiment controls">
-      <label class="control"><span>Fault scenario</span><select id="scenario" name="scenario"><option value="bias">Pressure sensor bias</option><option value="wear">Pump wear</option><option value="ambiguous">Ambiguous fault</option><option value="actuator-lag">Valve actuator lag</option></select></label>
+      <label class="control"><span>Fault scenario</span><select id="scenario" name="scenario"><option value="bias">Pressure bias</option><option value="wear">Pump wear</option><option value="ambiguous">Ambiguous fault</option><option value="actuator-lag">Valve lag</option></select></label>
       <label class="control"><span>Probe policy</span><select id="policy" name="policy"><option value="adaptive">Adaptive probe</option><option value="fixed">Fixed probe</option><option value="none">Passive observation</option></select></label>
       <label class="toggle control"><input id="allow-level" name="allow_level" type="checkbox" checked><span class="switch" aria-hidden="true"></span><span>Use level signal<small>Independent measurement</small></span></label>
       <button id="run-button" class="primary" type="submit"><span class="play-icon" aria-hidden="true"></span>Run experiment</button>
@@ -55,6 +55,7 @@
             <span><i class="key level"></i>Level</span>
             <span><i class="key valve"></i>Valve position</span>
             <span><i class="key flow"></i>Inferred flow</span>
+            <span><i class="key returned"></i>Returned FT101</span>
             <label class="truth-toggle"><input type="checkbox" id="show-truth"> Reference flow</label>
           </div>
           <div class="transport">
@@ -88,7 +89,7 @@
         <section class="panel rig" aria-labelledby="rig-title">
           <header class="panel-head"><div><p class="eyebrow">INSTRUMENTATION</p><h2 id="rig-title">Hydraulic rig</h2></div><span id="flow-chip" class="offline-chip">FT101 offline</span></header>
           <div class="rig-diagram" aria-hidden="true">
-            <div class="pipe pipe-in"></div><div class="pipe pipe-out"></div>
+            <div class="pipe pipe-in"></div><div class="pipe pipe-out"></div><span class="pump-icon"></span>
             <span class="valve-icon"><i></i></span>
             <div class="tank"><div id="tank-fill" class="tank-fill"></div><span></span></div>
             <span class="diagram-label gauge-pressure">PT101</span><span class="diagram-label gauge-level">LT101</span>

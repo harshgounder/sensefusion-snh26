@@ -228,6 +228,14 @@ class BrowserTour:
         self.page.wait_for_timeout(1700)
         self.aim("#playhead").press("End")
         self.check_recovery("admitted")
+        adjustment = self.page.locator("#recovery-adjustment")
+        correction = adjustment.inner_text().strip()
+        if not correction.startswith("Recalibrated flow") or "Offset" not in correction:
+            raise RuntimeError(f"The admitted meter did not show a correction: {correction!r}")
+        adjustment.scroll_into_view_if_needed()
+        if not adjustment.is_visible():
+            raise RuntimeError("The returning meter's correction was not visible")
+        print(json.dumps({"adjustment": correction}), flush=True)
 
     def check_recovery(self, expected):
         status = self.page.locator("body").get_attribute("data-recovery")
@@ -272,7 +280,7 @@ def make_tour(tour):
         lambda: decision("bias", "inferred"),
     )
     tour.record(
-        "Independent evidence supports inferred flow. Reference flow is separate.",
+        "Bias case · 41.60 kPa at baseline · inferred flow 8.43 L/min",
         "The filter compares the pressure and level response with each modeled explanation. "
         "The displayed flow is an estimate from the compatible hypotheses. The simulated reference "
         "appears separately for comparison.",
@@ -280,17 +288,18 @@ def make_tour(tour):
         lambda: tour.aim("#show-truth").check(),
     )
     tour.record(
-        "Pump wear scenario · same initial pressure · different underlying flow",
+        "Wear case · same 41.60 kPa baseline · inferred flow 7.41 L/min",
         "Next, select pump wear. A real change to the plant can appear like sensor bias in an initial "
         "pressure reading, even when the true flow is different.",
         8,
         lambda: decision("wear", "inferred"),
     )
     tour.record(
-        "Sensor return · quarantine, probation, then readmission",
+        "Sensor return · quarantine, probation, readmission and correction",
         "The first returning reading is corrupted and quarantined. The estimator restores "
-        "the flow sensor only after three consecutive readings agree with its expected response.",
-        8,
+        "the sensor after three consecutive readings agree. It then shows the recalibrated flow "
+        "and the estimated return offset.",
+        9,
         tour.show_return,
     )
     tour.record(
