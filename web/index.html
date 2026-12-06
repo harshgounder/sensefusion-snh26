@@ -3,59 +3,111 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="An interactive hydraulic diagnostic replay for testing whether missing inlet flow can be reconstructed.">
-  <meta name="theme-color" content="#080c19">
-  <title>SenseFusion — Hydraulic workbench</title>
+  <meta name="description" content="A hydraulic incident in four scenes. See when a missing flow reading can be recovered from the signals that remain.">
+  <meta name="theme-color" content="#f3f1e8">
+  <title>SenseFusion — The missing flow</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
-  <script src="/pressure-field.js" defer></script>
+  <script src="/exhibits.js" defer></script>
 </head>
 <body data-ready="false" data-stage="idle" data-status="idle">
-  <a class="skip-link" href="#workbench">Skip to workbench</a>
-  <header class="mast">
-    <div class="shell mast-inner">
-      <a class="brand" href="/" aria-label="SenseFusion home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>SenseFusion<span class="brand-period">.</span></a>
-      <a class="mast-link" href="#run-form">Workbench<span aria-hidden="true">↘</span></a>
-      <div class="mast-right"><span id="connection" class="connection"><i aria-hidden="true"></i> Connecting</span></div>
-    </div>
+  <a class="skip-link" href="#workbench">Skip to the experiment</a>
+  <header class="site-nav">
+    <a class="identity" href="#opening"><b aria-hidden="true">∿</b> SenseFusion</a>
+    <nav aria-label="Page">
+      <a href="#incident">The incident</a>
+      <a class="nav-lab" href="#workbench">Experiment <span aria-hidden="true">↗</span></a>
+    </nav>
   </header>
-  <main class="shell">
-    <section class="intro" aria-labelledby="main-title">
-      <canvas id="pressure-field" aria-hidden="true"></canvas>
-      <div class="intro-copy">
-        <p class="eyebrow"><span></span> SIMULATED HYDRAULICS</p>
-        <h1 id="main-title">When the flow<br>meter <em>goes dark.</em></h1>
-        <p class="dek">Probe the simulated rig, compare competing faults and see when the surviving signals can support a flow estimate.</p>
-        <a class="intro-action" href="#run-form">Open the experiment <span aria-hidden="true">↘</span></a>
+  <main>
+    <section id="opening" class="opening scene" aria-labelledby="main-title">
+      <div class="opening-copy">
+        <p class="folio">A hydraulic field study</p>
+        <h1 id="main-title">What can a plant tell you<br>when a sensor <em>goes quiet?</em></h1>
+        <p class="opening-description">A flowmeter fails. The remaining instruments still have a story to tell.</p>
       </div>
-      <div class="intro-signals" aria-hidden="true">
-        <span>Signals in the replay</span>
-        <strong>PT101 <small>Pressure</small></strong>
-        <strong>LT101 <small>Tank level</small></strong>
-        <strong>ZT101 <small>Valve position</small></strong>
-      </div>
+      <a class="intro-action" href="#incident">Follow the signal <span aria-hidden="true">↓</span></a>
     </section>
-    <div id="workbench" class="workbench-heading" tabindex="-1"><h2>Replay workbench</h2><span>PyPlant simulator</span></div>
-    <form id="run-form" class="controls" aria-label="Experiment controls">
+
+    <div class="story">
+      <section id="incident" class="scene exhibit scene-paired" aria-labelledby="incident-title">
+        <div class="exhibit-copy">
+          <p class="folio">The incident</p>
+          <h2 id="incident-title"><em id="shared-pressure">—</em> kPa.<br>Two possible faults.</h2>
+          <p>A biased pressure sensor and a worn pump can report the same pressure. Their inlet flows can still differ. Select a trace to see the corresponding estimate after the simulated valve probe.</p>
+        </div>
+        <figure class="trace-exhibit">
+          <div class="trace-controls" aria-label="Compare incident traces">
+            <button type="button" data-world="bias" aria-pressed="true">Pressure bias</button>
+            <button type="button" data-world="wear" aria-pressed="false">Pump wear</button>
+          </div>
+          <canvas id="paired-trace" aria-label="Pressure traces for both simulated incidents, starting at the same point" role="img"></canvas>
+          <figcaption><span id="world-result">Loading the paired experiments…</span><span>PyPlant simulation · PT101</span></figcaption>
+        </figure>
+      </section>
+      <section id="rig-story" class="scene exhibit scene-rig" aria-labelledby="rig-story-title">
+        <figure class="pump-photo">
+          <img src="/assets/pump.webp" alt="Illustration of a centrifugal pump with steel inlet and discharge pipes" width="960" height="960" loading="lazy">
+          <figcaption>Illustration of the pump · see its modeled connections in the experiment</figcaption>
+        </figure>
+        <div class="exhibit-copy">
+          <p class="folio">Inside the rig</p>
+          <h2 id="rig-story-title">Follow<br>the water.</h2>
+          <p>A centrifugal pump sends water through a controlled valve into the first tank. Water then drains by gravity into the second tank and out through FT102.</p>
+          <p>SenseFusion changes the valve command in simulation and checks the achieved position, pressure and available level before deciding whether to estimate inlet flow.</p>
+          <a class="text-link open-experiment" href="#workbench">Try the simulated rig <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+    </div>
+
+    <section id="workbench" class="scene experiment" aria-labelledby="lab-title" tabindex="-1">
+      <header class="lab-heading">
+        <div><p class="folio">The experiment</p><h2 id="lab-title">Make the evidence move.</h2></div>
+        <span id="connection" class="connection"><i aria-hidden="true"></i> Connecting</span>
+      </header>
+      <form id="run-form" class="controls" aria-label="Experiment controls">
       <label class="control"><span>Fault scenario</span><select id="scenario" name="scenario"><option value="bias">Pressure bias</option><option value="wear">Pump wear</option><option value="ambiguous">Ambiguous fault</option><option value="actuator-lag">Valve lag</option></select></label>
       <label class="control"><span>Probe policy</span><select id="policy" name="policy"><option value="adaptive">Adaptive probe</option><option value="fixed">Fixed probe</option><option value="none">Passive observation</option></select></label>
       <label class="toggle control"><input id="allow-level" name="allow_level" type="checkbox" checked><span class="switch" aria-hidden="true"></span><span>Use level signal<small>Independent measurement</small></span></label>
       <button id="run-button" class="primary" type="submit"><span class="play-icon" aria-hidden="true"></span>Run experiment</button>
     </form>
-    <p id="run-error" class="error" role="alert" hidden></p>
-    <section class="workspace" aria-label="Replay workbench">
-      <div class="main-column">
-        <section class="panel telemetry" aria-labelledby="telemetry-title">
+      <p id="run-error" class="error" role="alert" hidden></p>
+      <div class="lab-console">
+        <div class="lab-tabs" role="tablist" aria-label="Experiment view">
+          <button type="button" id="plant-tab" role="tab" aria-selected="true" aria-controls="plant-view" data-view="plant">Plant</button>
+          <button type="button" id="signals-tab" role="tab" aria-selected="false" aria-controls="signals-view" data-view="signals" tabindex="-1">Signals</button>
+          <button type="button" id="decision-tab" role="tab" aria-selected="false" aria-controls="decision-view" data-view="decision" tabindex="-1">Decision</button>
+        </div>
+        <section id="plant-view" class="lab-view" role="tabpanel" aria-labelledby="plant-tab">
+          <header class="plant-heading"><h3>Two tanks, one missing meter</h3><span id="flow-chip" class="offline-chip">FT101 offline</span></header>
+          <div class="rig-diagram" aria-hidden="true">
+            <div class="rig-pump"><span>Pressure</span><b>PT101</b><i></i></div>
+            <div class="rig-segment"><span id="rig-inlet-label">FT101 · offline</span></div>
+            <div class="rig-valve"><span>Valve</span><b>ZT101</b><i></i></div>
+            <div class="rig-segment"></div>
+            <div class="rig-vessel tank-one"><span>Tank 01</span><b>LT101</b><div class="tank-shell"><i id="tank-fill"></i></div></div>
+            <div class="rig-segment transfer"><span>Gravity transfer</span></div>
+            <div class="rig-vessel tank-two"><span>Tank 02</span><b>LT102</b><div class="tank-shell"><i id="tank2-fill"></i></div></div>
+            <div class="rig-segment"><span>Outlet</span></div>
+            <div class="rig-drain"><b>FT102</b><i></i></div>
+          </div>
+          <dl class="instruments">
+            <div><dt><i class="key pressure"></i><span>Pressure <small>PT101</small></span></dt><dd id="pressure-value">— kPa</dd></div>
+            <div><dt><i class="key level"></i><span>Tank level <small>LT101</small></span></dt><dd id="level-value">— mm</dd></div>
+            <div><dt><i class="key valve"></i><span>Valve position <small>ZT101</small></span></dt><dd id="valve-value">— %</dd></div>
+            <div><dt><i class="key unavailable"></i><span>Inlet flow <small>FT101</small></span></dt><dd id="flow-meter-value">Offline</dd></div>
+          <div><dt>Tank 2 level <small>LT102</small></dt><dd id="level2-value">—</dd></div>
+      <div><dt>Tank 2 outlet <small>FT102</small></dt><dd id="outlet-value">—</dd></div>
+      <div><dt>Valve command <small>FCV101</small></dt><dd id="command-value">—</dd></div>
+      <div><dt>Transfer flow <small>SIMULATOR</small></dt><dd id="transfer-value">—</dd></div>
+    </dl>
+        </section>
+        <section id="signals-view" class="telemetry lab-view" role="tabpanel" aria-labelledby="signals-tab" hidden>
           <header class="panel-head">
-            <div><p class="eyebrow">SENSOR REPLAY</p><h2 id="telemetry-title">Live telemetry</h2></div>
+            <div><h2 id="telemetry-title">Sensor traces</h2></div>
             <span id="stage-chip" class="stage-chip">Preparing</span>
           </header>
-          <div id="stage-bar" class="stage-bar" aria-label="Replay phases">
-            <button type="button" id="jump-baseline" data-jump="baseline">Baseline</button>
-            <button type="button" id="jump-probe" data-jump="probe">Probe</button>
-            <button type="button" id="jump-decision" data-jump="decision">Decision</button>
-            <button type="button" id="jump-recovery" data-jump="recovery" hidden>Recovery</button>
-          </div>
+
           <div class="chart-wrap">
             <canvas id="timeline" role="img" aria-label="Timeline of pressure, tank level, valve position, and inlet flow"></canvas>
             <p id="chart-state" class="chart-state">Loading replay…</p>
@@ -68,26 +120,11 @@
             <span><i class="key returned"></i>Returned FT101</span>
             <label class="truth-toggle"><input type="checkbox" id="show-truth"> Reference flow</label>
           </div>
-          <div class="transport">
-            <button type="button" id="play-button" class="play-button" disabled><span class="play-icon" aria-hidden="true"></span><span id="play-label">Play</span></button>
-            <input id="playhead" type="range" min="0" max="0" step="1" value="0" aria-label="Replay timeline position" disabled>
-            <output id="time-readout" for="playhead">00.0 s</output>
-          </div>
+
         </section>
-        <section class="panel hypotheses" aria-labelledby="hypotheses-title">
-          <header class="panel-head">
-            <div><p class="eyebrow">CANDIDATE EXPLANATIONS</p><h2 id="hypotheses-title">Competing hypotheses</h2></div>
-            <span id="candidate-count" class="count">— remain</span>
-          </header>
-          <p id="candidate-note" class="candidate-note">Each row shows the response this hypothesis predicts for the selected test.</p>
-          <div class="table-wrap" tabindex="0" aria-label="Candidate hypothesis table">
-            <table><thead><tr><th scope="col">Hypothesis</th><th scope="col">Δ Pressure <small>kPa</small></th><th scope="col">Δ Level <small>mm</small></th><th scope="col">Inlet flow <small>L/min</small></th></tr></thead><tbody id="candidate-rows"></tbody></table>
-          </div>
-        </section>
-      </div>
-      <aside class="side-column" aria-label="Rig and decision">
-        <section class="panel decision" aria-labelledby="decision-title">
-          <header class="panel-head"><div><p class="eyebrow">ESTIMATOR OUTPUT</p><h2 id="decision-title">Flow decision</h2></div><span class="decision-led" aria-hidden="true"></span></header>
+        <section id="decision-view" class="lab-view" role="tabpanel" aria-labelledby="decision-tab" hidden>
+          <section class="decision-result" aria-labelledby="decision-title">
+          <header class="panel-head"><div><h2 id="decision-title">Flow decision</h2></div><span class="decision-led" aria-hidden="true"></span></header>
           <div id="decision-body">
             <p id="decision-status" class="decision-status" role="status">Awaiting replay</p>
             <p class="estimate"><strong id="decision-flow">—</strong><span>L/min</span></p>
@@ -96,25 +133,34 @@
           </div>
           <div class="decision-foot"><span>Selected action</span><strong id="probe-action">—</strong><span id="probe-details"></span><span id="recovery-adjustment"></span></div>
         </section>
-        <section class="panel rig" aria-labelledby="rig-title">
-          <header class="panel-head"><div><p class="eyebrow">INSTRUMENTATION</p><h2 id="rig-title">Hydraulic rig</h2></div><span id="flow-chip" class="offline-chip">FT101 offline</span></header>
-          <div class="rig-diagram" aria-hidden="true">
-            <div class="pipe pipe-in"></div><div class="pipe pipe-out"></div><span class="pump-icon"></span>
-            <span class="valve-icon"><i></i></span>
-            <div class="tank"><div id="tank-fill" class="tank-fill"></div><span></span></div>
-            <span class="diagram-label gauge-pressure">PT101</span><span class="diagram-label gauge-level">LT101</span>
-            <span class="diagram-label gauge-valve">ZT101</span><span class="diagram-label gauge-flow">FT101</span>
+          <details class="hypotheses">
+          <summary class="panel-head">
+            <div><h2 id="hypotheses-title">Competing hypotheses</h2></div>
+            <span id="candidate-count" class="count">— remain</span>
+          </summary>
+          <p id="candidate-note" class="candidate-note">Each row shows the response this hypothesis predicts for the selected test.</p>
+          <div class="table-wrap" tabindex="0" aria-label="Candidate hypothesis table">
+            <table><thead><tr><th scope="col">Hypothesis</th><th scope="col">Δ Pressure <small>kPa</small></th><th scope="col">Δ Level <small>mm</small></th><th scope="col">Inlet flow <small>L/min</small></th></tr></thead><tbody id="candidate-rows"></tbody></table>
           </div>
-          <dl class="instruments">
-            <div><dt><i class="key pressure"></i><span>Pressure <small>PT101</small></span></dt><dd id="pressure-value">— kPa</dd></div>
-            <div><dt><i class="key level"></i><span>Tank level <small>LT101</small></span></dt><dd id="level-value">— mm</dd></div>
-            <div><dt><i class="key valve"></i><span>Valve position <small>ZT101</small></span></dt><dd id="valve-value">— %</dd></div>
-            <div><dt><i class="key unavailable"></i><span>Inlet flow <small>FT101</small></span></dt><dd id="flow-meter-value">Offline</dd></div>
-          </dl>
+        </details>
         </section>
-      </aside>
+        <div class="replay-controls" aria-label="Replay controls">
+          <div id="stage-bar" class="stage-bar" aria-label="Replay phases">
+            <button type="button" id="jump-baseline" data-jump="baseline">Baseline</button>
+            <button type="button" id="jump-probe" data-jump="probe">Probe</button>
+            <button type="button" id="jump-decision" data-jump="decision">Decision</button>
+            <button type="button" id="jump-recovery" data-jump="recovery" hidden>Recovery</button>
+          </div>
+          <div class="transport">
+            <button type="button" id="play-button" class="play-button" disabled><span class="play-icon" aria-hidden="true"></span><span id="play-label">Play</span></button>
+            <input id="playhead" type="range" min="0" max="0" step="1" value="0" aria-label="Replay timeline position" disabled>
+            <output id="time-readout" for="playhead">00.0 s</output>
+          </div>
+        </div>
+      </div>
+      <p class="lab-caption">The simulated rig has no connection to physical equipment.</p>
     </section>
-    <footer class="footer"><span>SenseFusion</span><span>Replay supports diagnosis without live plant control.</span></footer>
   </main>
+  <footer class="site-footer"><a href="#opening">SenseFusion ↑</a><a href="https://github.com/mhmodir/pyplant/tree/7e2a02f81390d4f60995bf0ff8f5f7a56f707c3f">Hydraulic model by PyPlant ↗</a></footer>
 </body>
 </html>

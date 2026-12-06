@@ -186,7 +186,11 @@ class BrowserTour:
         self.select("#policy", policy)
         self.set_level(level)
 
-    def run_decision(self, show_baseline=False):
+    def view(self, name):
+        self.click(f"#{name}-tab")
+        self.page.locator(f"#{name}-view").wait_for(state="visible")
+
+    def run_decision(self, show_baseline=False, show_plant=False):
         with self.page.expect_response(
             lambda response: urlsplit(response.url).path == "/api/run"
             and response.request.method == "POST",
@@ -203,8 +207,21 @@ class BrowserTour:
             baseline = self.page.locator("#pressure-value").inner_text().strip()
             self.page.wait_for_timeout(1700)
             self.click("#play-button")
-        self.page.wait_for_timeout(2700)
+        if show_plant:
+            valve = self.page.locator("#valve-value").inner_text().strip()
+            self.page.wait_for_function(
+                "(valve) => document.querySelector('#valve-value').textContent.trim() !== valve",
+                arg=valve,
+            )
+            self.page.wait_for_timeout(3700)
+            print(json.dumps({"valve_before": valve,
+                              "valve_after": self.page.locator("#valve-value").inner_text().strip(),
+                              "tank2": self.page.locator("#level2-value").inner_text().strip()}),
+                  flush=True)
+        else:
+            self.page.wait_for_timeout(2300)
         self.click("#jump-decision")
+        self.view("decision")
         return self.read_decision() | {"baseline_pressure": baseline}
 
     def read_decision(self):
@@ -220,6 +237,7 @@ class BrowserTour:
                 "flow": flow, "candidates": candidates}
 
     def show_return(self):
+        self.view("plant")
         self.click("#jump-recovery")
         self.check_recovery("quarantined")
         self.page.wait_for_timeout(2700)
@@ -228,6 +246,7 @@ class BrowserTour:
         self.page.wait_for_timeout(1700)
         self.aim("#playhead").press("End")
         self.check_recovery("admitted")
+        self.view("decision")
         adjustment = self.page.locator("#recovery-adjustment")
         correction = adjustment.inner_text().strip()
         if not correction.startswith("Recalibrated flow") or "Offset" not in correction:
@@ -256,24 +275,38 @@ def check_status(decision, expected):
 def make_tour(tour):
     baselines = {}
 
-    def open_experiment():
-        tour.page.wait_for_timeout(3200)
+    def open_incident():
+        tour.page.wait_for_timeout(2700)
         tour.click(".intro-action")
-        tour.page.wait_for_function("""() => {
-            const controls = document.querySelector('#run-form').getBoundingClientRect();
-            const chart = document.querySelector('#timeline').getBoundingClientRect();
-            return location.hash === '#run-form' && controls.top >= 0
-                && chart.bottom <= innerHeight && chart.height > 0;
-        }""")
+        tour.page.wait_for_function("location.hash === '#incident'")
 
-    def decision(scenario, status, level=True, policy="adaptive"):
-        tour.settings(scenario, level=level, policy=policy)
-        outcome = tour.run_decision(show_baseline=scenario in {"bias", "wear"})
+    def compare_incident():
+        for world, expected in (("bias", "8.43"), ("wear", "7.41")):
+            tour.click(f'[data-world="{world}"]')
+            tour.page.wait_for_function(
+                "(expected) => document.querySelector('#world-result').textContent.includes(expected)",
+                arg=expected,
+            )
+            tour.page.wait_for_timeout(1800)
+
+    def decision(scenario, status, level=True, show_plant=False):
+        tour.settings(scenario, level=level)
+        outcome = tour.run_decision(show_baseline=scenario in {"bias", "wear"}, show_plant=show_plant)
         check_status(outcome, status)
         if scenario in {"bias", "wear"}:
             baselines[scenario] = outcome["baseline_pressure"]
         if len(baselines) == 2 and baselines["bias"] != baselines["wear"]:
             raise RuntimeError(f"Bias and wear should start with the same pressure: {baselines}")
+
+    def open_experiment():
+        tour.click(".open-experiment")
+        tour.page.wait_for_function("location.hash === '#workbench'")
+        tour.view("plant")
+        decision("bias", "inferred", show_plant=True)
+
+    def show_signals():
+        tour.view("signals")
+        tour.aim("#show-truth").check()
 
     tour.record(
         "The flow meter is offline. The same pressure can have two explanations.",
@@ -281,22 +314,28 @@ def make_tour(tour):
         "is unavailable. A pressure offset and a real change in pump behavior can initially "
         "produce the same pressure reading.",
         8,
+        open_incident,
+    )
+    tour.record(
+        "Same starting pressure · different flow after diagnosis",
+        "Switch between pressure bias and pump wear. Both start at forty one point six kilopascals, "
+        "but the two simulated responses support different inlet flow estimates.",
+        9,
+        compare_incident,
+    )
+    tour.record(
+        "Live simulation · a controlled valve feeds two connected tanks",
+        "Open the experiment. The simulator moves the valve and updates the pressure, the two "
+        "tank levels, and the outlet flow. The inlet flow meter stays offline during the probe.",
+        10,
         open_experiment,
     )
     tour.record(
-        "Sensor bias scenario · adaptive test · independent level available",
-        "First, select the pressure sensor bias case with the independent level channel available. "
-        "Run the experiment and watch the live response to the simulated change in control input.",
-        9,
-        lambda: decision("bias", "inferred"),
-    )
-    tour.record(
         "Bias case · 41.60 kPa at baseline · inferred flow 8.43 L/min",
-        "The filter compares the pressure and level response with each modeled explanation. "
-        "The displayed flow is an estimate from the compatible hypotheses. The simulated reference "
-        "appears separately for comparison.",
+        "The signals tab shows the measured response. The reference flow comes from the simulation "
+        "and appears separately. The decision used the compatible hypotheses.",
         7,
-        lambda: tour.aim("#show-truth").check(),
+        show_signals,
     )
     tour.record(
         "Wear case · same 41.60 kPa baseline · inferred flow 7.41 L/min",
@@ -312,13 +351,6 @@ def make_tour(tour):
         "and the estimated return offset.",
         9,
         tour.show_return,
-    )
-    tour.record(
-        "Compare the decision with the pressure and level responses.",
-        "The same experiment now gives a different physical response. The interface shows the "
-        "simulated measurements and the estimator's decision together.",
-        7,
-        lambda: tour.click("#jump-decision"),
     )
     tour.record(
         "Ambiguous scenario · independent level disabled",
@@ -414,7 +446,10 @@ def encode(video, cues, work, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default="http://127.0.0.1:8769")
-    parser.add_argument("--output", type=Path, default=Path.home() / "sensefusion-snh26-delivery/SenseFusion-demo.mp4")
+    parser.add_argument(
+        "--output", type=Path,
+        default=Path.home() / "sensefusion-snh26-delivery/SenseFusion-demo-editorial.mp4",
+    )
     parser.add_argument("--chromium", default=shutil.which("chromium"))
     parser.add_argument("--no-narration", action="store_true")
     parser.add_argument("--probe", action="store_true", help="Print live app controls and status without recording")

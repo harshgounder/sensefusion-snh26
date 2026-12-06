@@ -131,6 +131,12 @@ function renderFrame() {
   setText("pressure-value", `${tidy(frame.pressure, 2)} kPa`);
   setText("level-value", number(frame.level) ? `${tidy(frame.level, 1)} mm` : "Withheld");
   setText("valve-value", `${tidy(frame.valve, 1)}%`);
+  setText("level2-value", number(frame.level2) ? `${tidy(frame.level2, 1)} mm` : "—");
+  setText("outlet-value", number(frame.outlet_flow) ? `${tidy(frame.outlet_flow, 2)} L/min` : "—");
+  setText("command-value", number(frame.valve_command) ? `${tidy(frame.valve_command, 1)}%` : "—");
+  setText("transfer-value", number(frame.intertank_flow) ? `${tidy(frame.intertank_flow, 2)} L/min` : "—");
+  setText("rig-inlet-label", `FT101 · ${recovery ? recoveryLabels[recovery] ?? recovery : "offline"}`);
+  document.querySelector(".rig-pump").dataset.running = String(frame.pump_running === true);
   setText("flow-meter-value", recovery ?
     `${number(frame.measured_flow) ? tidy(frame.measured_flow, 2) + " L/min · " : ""}${recoveryLabels[recovery] ?? recovery}` : "Offline");
   setText("flow-chip", recovery ? recoveryLabels[recovery] ?? recovery : "FT101 offline");
@@ -139,10 +145,15 @@ function renderFrame() {
       (number(frame.return_offset) ? ` · Offset ${signed(frame.return_offset, 2)}` : "") : "");
   byId("flow-chip").dataset.available = String(admitted);
   byId("flow-meter-value").dataset.available = String(admitted);
-  const fill = byId("tank-fill");
-  const observedLevel = typeof frame.level === "number" ? frame.level : null;
-  fill.style.height = observedLevel === null ? "0%" : `${Math.min(95, Math.max(4, observedLevel / 600 * 100))}%`;
-  fill.parentElement.dataset.available = String(observedLevel !== null);
+  for (const [fillId, measured, nodeId] of [
+    ["tank-fill", frame.level, "tank1"],
+    ["tank2-fill", frame.level2, "tank2"],
+  ]) {
+    const fill = byId(fillId);
+    const height = replay.topology?.nodes?.find(node => node.id === nodeId)?.max_level_mm ?? 600;
+    fill.style.height = number(measured) ? `${Math.min(100, Math.max(0, measured / height * 100))}%` : "0%";
+    fill.parentElement.dataset.available = String(number(measured));
+  }
   setText("time-readout", `${tidy(frame.t, 1).padStart(4, "0")} s`);
   playhead.value = index;
   playhead.setAttribute("aria-valuetext", `${tidy(frame.t, 1)} seconds, ${stageLabels[stage] ?? stage}`);

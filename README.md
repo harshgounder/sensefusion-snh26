@@ -17,14 +17,15 @@ python server.py
 
 Open [localhost:8769](http://127.0.0.1:8769). No accounts, API keys, model downloads or external services are required.
 
-1. Compare **Instrument offset** with **Worn pump**. They begin with the same PT101 pressure. Read the simulated response and the pre-probe flow estimate.
-2. Run **Gain + offset** with independent level evidence disabled. Notice which flows remain compatible and why the engine withholds an estimate. Enable level and run again.
-3. Follow the returning FT101 sensor through quarantine and probation. Three consecutive readings must agree with the independent model envelope before the source is admitted. The accepted residuals provide a small calibration correction.
+1. **The incident** compares the pressure-bias and pump-wear simulations. Both begin with the same PT101 pressure.
+2. **Experiment → Plant** shows the pump, controlled valve, two tanks and outlet. Contrast commanded valve position with measured ZT101 feedback. LT102 and FT102 come from PyPlant instrument measurements. Transfer flow is simulator-only.
+3. **Signals** shows the causal traces. **Decision** shows the estimate or abstention. The detailed candidate table opens on demand. Run **Ambiguous fault** without independent level, then enable it and run again.
+4. Select **Recovery** to inspect the returning FT101 signal. Three consecutive readings must agree with the independent model envelope before admission. The accepted residuals provide a small calibration correction.
 
 ## How it works
 
 - **Observed** — pump-discharge pressure PT101, tank level LT101 when enabled, and physical valve position ZT101. Direct inlet flow FT101 is absent until the return stage.
-- **Forward bank** — PyPlant's RK4 two-tank dynamics test plausible pump head losses, pressure offsets and pressure gain errors. A constant offset cancels in the pressure response. A gain error does not.
+- **Forward bank** — PyPlant’s simulation runner, RK4 two-tank dynamics and fault models test plausible pump head losses, pressure offsets and pressure gain errors. A constant offset cancels in the pressure response. A gain error does not.
 - **Select evidence** — score seven bounded valve changes by how many materially different flow hypotheses remain indistinguishable. Prefer less movement on ties. Hold and fixed-opening policies are controls.
 - **Infer or withhold** — keep hypotheses compatible with observed pressure, achieved valve position and, when available, level response. Publish a virtual flow only if their envelope is narrow enough. Candidate flow span and fixed engineering allowances explain the displayed interval. It is not a confidence interval or a safety guarantee.
 - **Re-admit** — the returning meter is first quarantined. An injected biased return must fail the independent agreement check. Simulated reference truth is available strictly for evaluation and is not consumed by the estimator.
