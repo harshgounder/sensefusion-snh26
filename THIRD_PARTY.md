@@ -5,3 +5,5 @@ SenseFusion vendors four unmodified files from [PyPlant](https://github.com/mhmo
 The pump image is a generated illustration of a centrifugal pump. The live two-tank diagram uses geometry and readings from the simulation.
 
 The hypothesis bank, simulated action selector, flow publication and recovery logic, API and workbench are SenseFusion additions. AI tools helped research, implement, and verify the entry.
+
+The orbitable plant renderer uses the unmodified browser modules from [Three.js 0.180.0](https://www.npmjs.com/package/three/v/0.180.0) under the [MIT license](web/vendor/three/LICENSE). The rig geometry and animation logic were authored for SenseFusion. The opening image is a render of the same model.

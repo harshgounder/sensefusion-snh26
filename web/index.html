@@ -5,9 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A hydraulic incident in four scenes. See when a missing flow reading can be recovered from the signals that remain.">
   <meta name="theme-color" content="#f3f1e8">
+  <link rel="icon" href="data:,">
   <title>SenseFusion — The missing flow</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/studio.css">
   <script src="/rig-cutaway.js" defer></script>
+  <script src="/rig-3d.js" type="module"></script>
   <script src="/app.js" defer></script>
   <script src="/exhibits.js" defer></script>
   <script src="/story-motion.js" defer></script>
@@ -24,11 +27,16 @@
     <canvas id="story-route" aria-hidden="true"></canvas>
     <section id="opening" class="opening scene" aria-labelledby="main-title">
       <div class="opening-copy">
-        <p class="folio">A hydraulic field study</p>
-        <h1 id="main-title">What can a plant tell you<br>when a sensor <em>goes quiet?</em></h1>
-        <p class="opening-description">A flowmeter fails. The remaining instruments still have a story to tell.</p>
+      <p class="folio">Hydraulic field study</p>
+        <h1 id="main-title">Missing<br><em>flow.</em></h1>
+        <p class="opening-description">A hydraulic rig loses its flowmeter. Test what the remaining instruments can still tell you.</p>
+        <a class="opening-lab" href="#workbench">Open experiment <span aria-hidden="true">↗</span></a>
+        <a class="intro-action" href="#incident">Read the incident <span aria-hidden="true">↓</span></a>
       </div>
-      <a class="intro-action" href="#incident">Follow the signal <span aria-hidden="true">↓</span></a>
+      <figure class="opening-scene">
+        <img src="/assets/rig-render.webp" alt="Rendered PyPlant rig with two reservoirs, a centrifugal pump and a controlled inlet valve" width="1200" height="630">
+        <figcaption>Simulated plant <span>Two tanks · FT101 offline</span></figcaption>
+      </figure>
     </section>
 
     <div class="story">
@@ -64,7 +72,7 @@
 
     <section id="workbench" class="scene experiment" aria-labelledby="lab-title" tabindex="-1">
       <header class="lab-heading">
-        <div><p class="folio">The experiment</p><h2 id="lab-title">Make the evidence move.</h2></div>
+        <div><p class="folio">The experiment</p><h2 id="lab-title">Test the rig.</h2></div>
         <span id="connection" class="connection"><i aria-hidden="true"></i> Connecting</span>
       </header>
       <form id="run-form" class="controls" aria-label="Experiment controls">
@@ -84,6 +92,17 @@
           <header class="plant-heading"><h3>Two tanks, one missing meter</h3><span id="flow-chip" class="offline-chip">FT101 offline</span></header>
           <div class="rig-diagram">
             <canvas id="rig-cutaway" role="img" aria-label="Live two-tank cutaway showing the pump, control valve, inlet meter, intertank transfer and outlet. Exact values follow below."></canvas>
+            <canvas id="rig-3d" hidden role="img" aria-label="Interactive 3D model of the PyPlant rig. Use the camera controls below to change the viewing angle."></canvas>
+            <div class="scene-readouts" aria-hidden="true" hidden>
+              <span data-annotation="meter">FT101</span>
+              <span data-annotation="tank1">LT101</span>
+              <span data-annotation="tank2">LT102</span>
+            </div>
+            <div class="camera-controls" aria-label="Plant camera" hidden>
+              <button type="button" data-camera="-1" aria-label="Orbit left">↶</button>
+              <button type="button" data-camera="0">Reset view</button>
+              <button type="button" data-camera="1" aria-label="Orbit right">↷</button>
+            </div>
           </div>
           <dl class="instruments">
             <div><dt><i class="key pressure"></i><span>Pressure <small>PT101</small></span></dt><dd id="pressure-value">— kPa</dd></div>
@@ -155,6 +174,6 @@
       <p class="lab-caption">The simulated rig has no connection to physical equipment.</p>
     </section>
   </main>
-  <footer class="site-footer"><a href="#opening">SenseFusion ↑</a><a href="https://github.com/mhmodir/pyplant/tree/7e2a02f81390d4f60995bf0ff8f5f7a56f707c3f">Hydraulic model by PyPlant ↗</a></footer>
+  <footer class="site-footer"><a href="#opening">Back to top ↑</a><a href="https://github.com/mhmodir/pyplant/tree/7e2a02f81390d4f60995bf0ff8f5f7a56f707c3f">Hydraulic model by PyPlant ↗</a></footer>
 </body>
 </html>

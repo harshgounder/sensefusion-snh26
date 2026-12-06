@@ -52,8 +52,10 @@
     const x = t => axis.left + t / duration * (axis.right - axis.left);
     const y = p => axis.bottom - (p - low) / (high - low) * (axis.bottom - axis.top);
     display.font = "11px ui-monospace, monospace";
-    display.fillStyle = "#536259";
-    display.strokeStyle = "#c6cec0";
+    const colors = getComputedStyle(trace);
+    const theme = (token, fallback) => colors.getPropertyValue(token).trim() || fallback;
+    display.fillStyle = theme("--trace-ink", "#536259");
+    display.strokeStyle = theme("--trace-grid", "#c6cec0");
     display.lineWidth = 1;
     for (const p of [low, (low + high) / 2, high]) {
       display.beginPath();
@@ -68,7 +70,7 @@
     display.fillText(duration + " s", axis.right, height - 9);
     display.textAlign = "left";
     for (const key of [choice === "bias" ? "wear" : "bias", choice]) {
-      display.strokeStyle = key === choice ? "#0d644f" : "#918578";
+      display.strokeStyle = key === choice ? theme("--trace-stroke", "#0d644f") : theme("--trace-inactive", "#918578");
       display.lineWidth = key === choice ? 2.5 : 1.4;
       display.setLineDash(key === choice ? [] : [4, 4]);
       display.beginPath();
@@ -79,7 +81,7 @@
       display.stroke();
     }
     display.setLineDash([]);
-    display.fillStyle = "#0d644f";
+    display.fillStyle = theme("--trace-stroke", "#0d644f");
     display.beginPath();
     display.arc(x(0), y(points.bias[0].pressure), 4, 0, Math.PI * 2);
     display.fill();

@@ -60,7 +60,9 @@
     const lab = rect(workbench);
     const compact = width <= 800;
     const gutter = compact ? 23 : Math.min(110, width * .088);
-    const hint = [start.mid, start.y + start.height + 9];
+    const leadImage = rect(document.querySelector(".opening-scene"));
+    const hint = compact ? [gutter + 2, leadImage.y + leadImage.height + 10]
+      : [start.mid, start.y + start.height + 9];
     const approach = [compact ? gutter : (first.right + plot.left) / 2, first.y + first.height * .47];
     const crossover = [compact ? gutter - 8 : width * .46, section2.y + section2.height * .095];
     const outlet = [compact ? gutter + 4 : (image.right + second.left) / 2, image.y + image.height * .70];
@@ -107,16 +109,16 @@
       }
       pen.lineWidth = width > 800 ? 1.7 : 1.35;
       pen.lineCap = "round";
-      pen.strokeStyle = "#19745c";
+      pen.strokeStyle = "#bb6047";
       pen.stroke();
       if (point[1] > position + 62 && point[1] < position + height) {
         pen.beginPath();
         pen.arc(point[0], point[1] - position, 9, 0, Math.PI * 2);
-        pen.fillStyle = "rgba(25,116,92,.13)";
+        pen.fillStyle = "rgba(219,119,89,.16)";
         pen.fill();
         pen.beginPath();
         pen.arc(point[0], point[1] - position, 3.8, 0, Math.PI * 2);
-        pen.fillStyle = "#19745c";
+        pen.fillStyle = "#db795b";
         pen.fill();
       }
     }

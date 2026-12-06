@@ -143,7 +143,8 @@ function renderFrame() {
       (number(frame.return_offset) ? ` · Offset ${signed(frame.return_offset, 2)}` : "") : "");
   byId("flow-chip").dataset.available = String(admitted);
   byId("flow-meter-value").dataset.available = String(admitted);
-  document.dispatchEvent(new CustomEvent("rig-frame", {detail: {frame, topology: replay.topology}}));
+  window.latestRigFrame = {frame, topology: replay.topology};
+  document.dispatchEvent(new CustomEvent("rig-frame", {detail: window.latestRigFrame}));
   setText("time-readout", `${tidy(frame.t, 1).padStart(4, "0")} s`);
   playhead.value = index;
   playhead.setAttribute("aria-valuetext", `${tidy(frame.t, 1)} seconds, ${stageLabels[stage] ?? stage}`);

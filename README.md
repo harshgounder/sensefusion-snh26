@@ -18,7 +18,7 @@ python server.py
 Open [localhost:8769](http://127.0.0.1:8769). No accounts, API keys, model downloads or external services are required.
 
 1. **The incident** compares the pressure-bias and pump-wear simulations. Both begin with the same PT101 pressure.
-2. **Experiment → Plant** shows the pump, controlled valve, two tanks and outlet. Contrast commanded valve position with measured ZT101 feedback. LT102 and FT102 come from PyPlant instrument measurements. Transfer flow is simulator-only.
+2. **Experiment → Plant** shows the pump, controlled valve, two tanks and outlet in an orbitable Three.js scene. Contrast commanded valve position with measured ZT101 feedback. LT102 and FT102 come from PyPlant instrument measurements. Transfer flow is simulator-only. The exact readings stay visible during replay. Browsers without WebGL2 show the live schematic.
 3. **Signals** shows the causal traces. **Decision** shows the estimate or abstention. The detailed candidate table opens on demand. Run **Ambiguous fault** without independent level, then enable it and run again.
 4. Select **Recovery** to inspect the returning FT101 signal. Three consecutive readings must agree with the independent model envelope before admission. The accepted residuals provide a small calibration correction.
 

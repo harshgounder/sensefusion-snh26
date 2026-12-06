@@ -277,10 +277,7 @@ def make_tour(tour):
 
     def open_incident():
         tour.page.wait_for_timeout(2200)
-        tour.page.mouse.move(1120, 630)
-        for _ in range(5):
-            tour.page.mouse.wheel(0, 160)
-            tour.page.wait_for_timeout(265)
+        tour.click('.intro-action')
         tour.page.wait_for_function("""
             () => {
                 const bounds = document.querySelector('#paired-trace').getBoundingClientRect();
@@ -307,9 +304,12 @@ def make_tour(tour):
             raise RuntimeError(f"Bias and wear should start with the same pressure: {baselines}")
 
     def open_experiment():
-        tour.click(".open-experiment")
+        tour.click(".nav-lab")
         tour.page.wait_for_function("location.hash === '#workbench'")
         tour.view("plant")
+        tour.page.wait_for_selector('#rig-3d')
+        tour.click('[data-camera="1"]')
+        tour.click('[data-camera="0"]')
         decision("bias", "inferred", show_plant=True)
 
     def show_signals():
@@ -332,8 +332,8 @@ def make_tour(tour):
         compare_incident,
     )
     tour.record(
-        "Live simulation · a controlled valve feeds two connected tanks",
-        "Open the experiment. The simulator moves the valve and updates the pressure, the two "
+        "Live simulation · orbit the two-tank plant",
+        "Open the experiment and rotate the rig. The simulator moves the valve and updates the pressure, the two "
         "tank levels, and the outlet flow. The inlet flow meter stays offline during the probe.",
         10,
         open_experiment,
@@ -472,7 +472,10 @@ def main():
 
     with tempfile.TemporaryDirectory(prefix="sensefusion-record-") as temp, sync_playwright() as pw:
         work = Path(temp)
-        browser = pw.chromium.launch(executable_path=args.chromium, args=["--no-sandbox", "--disable-dev-shm-usage"])
+        browser = pw.chromium.launch(
+            executable_path=args.chromium,
+            args=["--no-sandbox", "--disable-dev-shm-usage", "--enable-unsafe-swiftshader"],
+        )
         capture = {} if args.probe else {"record_video_dir": work, "record_video_size": VIEWPORT}
         context = browser.new_context(viewport=VIEWPORT, **capture)
         context.add_init_script(CURSOR)
