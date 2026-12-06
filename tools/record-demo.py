@@ -256,6 +256,16 @@ def check_status(decision, expected):
 def make_tour(tour):
     baselines = {}
 
+    def open_experiment():
+        tour.page.wait_for_timeout(3200)
+        tour.click(".intro-action")
+        tour.page.wait_for_function("""() => {
+            const controls = document.querySelector('#run-form').getBoundingClientRect();
+            const chart = document.querySelector('#timeline').getBoundingClientRect();
+            return location.hash === '#run-form' && controls.top >= 0
+                && chart.bottom <= innerHeight && chart.height > 0;
+        }""")
+
     def decision(scenario, status, level=True, policy="adaptive"):
         tour.settings(scenario, level=level, policy=policy)
         outcome = tour.run_decision(show_baseline=scenario in {"bias", "wear"})
@@ -271,6 +281,7 @@ def make_tour(tour):
         "is unavailable. A pressure offset and a real change in pump behavior can initially "
         "produce the same pressure reading.",
         8,
+        open_experiment,
     )
     tour.record(
         "Sensor bias scenario · adaptive test · independent level available",

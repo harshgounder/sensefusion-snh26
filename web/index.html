@@ -4,28 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="An interactive hydraulic diagnostic replay for testing whether missing inlet flow can be reconstructed.">
-  <meta name="theme-color" content="#0b1117">
+  <meta name="theme-color" content="#080c19">
   <title>SenseFusion — Hydraulic workbench</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
+  <script src="/pressure-field.js" defer></script>
 </head>
 <body data-ready="false" data-stage="idle" data-status="idle">
   <a class="skip-link" href="#workbench">Skip to workbench</a>
   <header class="mast">
     <div class="shell mast-inner">
       <a class="brand" href="/" aria-label="SenseFusion home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>SenseFusion<span class="brand-period">.</span></a>
-      <div class="mast-right"><span class="mast-label">HYDRAULIC DIAGNOSTICS</span><span id="connection" class="connection"><i aria-hidden="true"></i> Connecting</span></div>
+      <a class="mast-link" href="#run-form">Workbench<span aria-hidden="true">↘</span></a>
+      <div class="mast-right"><span id="connection" class="connection"><i aria-hidden="true"></i> Connecting</span></div>
     </div>
   </header>
-  <main id="workbench" class="shell">
+  <main class="shell">
     <section class="intro" aria-labelledby="main-title">
-      <div>
-        <p class="eyebrow"><span></span> ACTIVE DIAGNOSIS WORKBENCH</p>
-        <h1 id="main-title">Can we trust the flow<span>?</span></h1>
-        <p class="dek">The inlet flow meter drops out. Match the surviving signals, probe the rig, and see when the system can give an estimate.</p>
+      <canvas id="pressure-field" aria-hidden="true"></canvas>
+      <div class="intro-copy">
+        <p class="eyebrow"><span></span> SIMULATED HYDRAULICS</p>
+        <h1 id="main-title">When the flow<br>meter <em>goes dark.</em></h1>
+        <p class="dek">Probe the simulated rig, compare competing faults and see when the surviving signals can support a flow estimate.</p>
+        <a class="intro-action" href="#run-form">Open the experiment <span aria-hidden="true">↘</span></a>
       </div>
-      <div class="experiment-label"><span>TEST ENVIRONMENT</span><strong>Simulated hydraulic rig</strong></div>
+      <div class="intro-signals" aria-hidden="true">
+        <span>Signals in the replay</span>
+        <strong>PT101 <small>Pressure</small></strong>
+        <strong>LT101 <small>Tank level</small></strong>
+        <strong>ZT101 <small>Valve position</small></strong>
+      </div>
     </section>
+    <div id="workbench" class="workbench-heading" tabindex="-1"><h2>Replay workbench</h2><span>PyPlant simulator</span></div>
     <form id="run-form" class="controls" aria-label="Experiment controls">
       <label class="control"><span>Fault scenario</span><select id="scenario" name="scenario"><option value="bias">Pressure bias</option><option value="wear">Pump wear</option><option value="ambiguous">Ambiguous fault</option><option value="actuator-lag">Valve lag</option></select></label>
       <label class="control"><span>Probe policy</span><select id="policy" name="policy"><option value="adaptive">Adaptive probe</option><option value="fixed">Fixed probe</option><option value="none">Passive observation</option></select></label>
