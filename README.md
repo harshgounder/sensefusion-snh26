@@ -1,0 +1,43 @@
+# SenseFusion
+
+**An active virtual instrument for missing hydraulic flow.**
+
+SenseFusion uses a two-tank simulator to investigate an inlet flowmeter outage. Two incidents can begin with the same reported pressure and different true flow. The engine evaluates plausible instrument and plant faults, selects a bounded simulated valve change, then uses the measured response to determine whether it can estimate the missing flow.
+
+## Run locally
+
+Requires Python 3.11+ and a modern browser.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python server.py
+```
+
+Open [localhost:8769](http://127.0.0.1:8769). No accounts, API keys, model downloads or external services are required.
+
+1. Compare **Instrument offset** with **Worn pump**. They begin with the same PT101 pressure. Read the simulated response and the pre-probe flow estimate.
+2. Run **Gain + offset** with independent level evidence disabled. Notice which flows remain compatible and why the engine withholds an estimate. Enable level and run again.
+3. Follow the returning FT101 sensor through quarantine and probation. Three consecutive readings must agree with the independent model envelope before the source is admitted.
+
+## How it works
+
+- **Observed** — pump-discharge pressure PT101, tank level LT101 when enabled, and physical valve position ZT101. Direct inlet flow FT101 is absent until the return stage.
+- **Forward bank** — PyPlant's RK4 two-tank dynamics test plausible pump head losses, pressure offsets and pressure gain errors. A constant offset cancels in the pressure response. A gain error does not.
+- **Select evidence** — score seven bounded valve changes by how many materially different flow hypotheses remain indistinguishable. Prefer less movement on ties. Hold and fixed-opening policies are controls.
+- **Infer or withhold** — keep hypotheses compatible with observed pressure, achieved valve position and, when available, level response. Publish a virtual flow only if their envelope is narrow enough. Candidate flow span and fixed engineering allowances explain the displayed interval. It is not a confidence interval or a safety guarantee.
+- **Re-admit** — the returning meter is first quarantined. An injected biased return must fail the independent agreement check. Simulated reference truth is available strictly for evaluation and is not consumed by the estimator.
+
+## Verify
+
+```bash
+python -m unittest discover -s tests -v
+curl -s http://127.0.0.1:8769/api/run \
+  -H 'Content-Type: application/json' \
+  -d '{"scenario":"ambiguous","allow_level":false,"policy":"adaptive"}'
+```
+
+The app is a simulator-only prototype. It never issues commands to equipment. The three provided incidents are controlled examples with a finite model bank. Underspecified faults, sensor gain/load combinations and model mismatch can leave flow unresolved. The result envelope has not been field-calibrated.
+
+See [upstream attribution and AI disclosure](THIRD_PARTY.md).
