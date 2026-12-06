@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Record actual SenseFusion browser interactions as a captioned local MP4.
 
-Start the app separately, then run this script with Playwright for Python,
-Chromium, ffmpeg (libass and libx264), and ffprobe available. By default the
-recorder adds narration when an offline eSpeak installation is available.
+Start the app separately or pass the published Pages URL. The recorder uses
+Playwright for Python, Chromium, ffmpeg (libass and libx264), and ffprobe. It
+adds narration when an offline eSpeak installation is available.
 """
 import argparse
 import ctypes
@@ -23,6 +23,16 @@ from playwright.sync_api import sync_playwright
 VIEWPORT = {"width": 1600, "height": 900}
 OUTPUT_HEIGHT = 1000
 READY = 'body[data-ready="true"]'
+PAGES_HOST = "harshgounder.github.io"
+PAGES_ROOT = "/sensefusion-live/"
+
+
+def is_replay_response(response):
+    path = urlsplit(response.url).path
+    method = response.request.method
+    return (method == "POST" and path == "/api/run") or (
+        method == "GET" and path.startswith(f"{PAGES_ROOT}replays/") and path.endswith(".json")
+    )
 
 CURSOR = """
 (() => {
@@ -191,11 +201,7 @@ class BrowserTour:
         self.page.locator(f"#{name}-view").wait_for(state="visible")
 
     def run_decision(self, show_baseline=False, show_plant=False):
-        with self.page.expect_response(
-            lambda response: urlsplit(response.url).path == "/api/run"
-            and response.request.method == "POST",
-            timeout=15000,
-        ) as completed:
+        with self.page.expect_response(is_replay_response, timeout=15000) as completed:
             self.click("#run-button")
         if not completed.value.ok:
             raise RuntimeError(f"The replay API responded with HTTP {completed.value.status}")
@@ -490,8 +496,11 @@ def main():
     parser.add_argument("--no-narration", action="store_true")
     parser.add_argument("--probe", action="store_true", help="Print live app controls and status without recording")
     args = parser.parse_args()
-    if urlsplit(args.url).hostname not in {"127.0.0.1", "localhost", "::1"}:
-        parser.error("this recorder only drives a locally served app")
+    url = urlsplit(args.url)
+    local = url.hostname in {"127.0.0.1", "localhost", "::1"}
+    pages = url.scheme == "https" and url.hostname == PAGES_HOST and url.path == PAGES_ROOT
+    if not (local or pages):
+        parser.error("use the local SenseFusion app or its published GitHub Pages URL")
     if not args.probe and not all(shutil.which(name) for name in ("ffmpeg", "ffprobe")):
         parser.error("ffmpeg and ffprobe are required")
     speak = None if args.no_narration or args.probe else speech_generator()
